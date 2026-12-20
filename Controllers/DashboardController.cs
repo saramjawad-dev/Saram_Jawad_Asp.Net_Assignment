@@ -6,6 +6,7 @@ namespace my_web_app.Controllers
     {
         public IActionResult Index()
         {
+            ViewBag.SuccessMessage = TempData["SuccessMessage"];
             return View();
         }
     }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using my_web_app.Data;
 using my_web_app.Dto;
@@ -8,6 +9,7 @@ namespace my_web_app.Controllers
 {
     public class AuthController(AppDbContext _context) : Controller
     {
+        private readonly PasswordHasher<User> _passwordHasher = new();
 
         public IActionResult Login()
         {
@@ -20,6 +22,7 @@ namespace my_web_app.Controllers
             return View();
         }
 
+        [HttpPost]
         public async Task<IActionResult> CreateUser(UserDto dto)
         {
             if (dto == null || string.IsNullOrEmpty(dto.Username) || string.IsNullOrEmpty(dto.Email) || string.IsNullOrEmpty(dto.Password))
@@ -34,9 +37,9 @@ namespace my_web_app.Controllers
                 var user = new User
                 {
                     Email = dto.Email,
-                    Password = dto.Password,
                     Username = dto.Username
                 };
+                user.Password = _passwordHasher.HashPassword(user, dto.Password);
 
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
@@ -66,8 +69,14 @@ namespace my_web_app.Controllers
             }
             else
             {
-                if (isUserExist.Password == dto.Password)
+                var passwordVerificationResult = _passwordHasher.VerifyHashedPassword(
+                    isUserExist,
+                    isUserExist.Password,
+                    dto.Password);
+
+                if (passwordVerificationResult != PasswordVerificationResult.Failed)
                 {
+                    TempData["SuccessMessage"] = $"Welcome back, {isUserExist.Username}! Login successful.";
                     return RedirectToAction("Index", "Dashboard");
                 }
                 else

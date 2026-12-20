@@ -9,11 +9,18 @@
                 <div class="card-header bg-primary text-white text-center">
                     <h3>Login Form</h3>
                 </div>
-                <div>@ViewBag.SuccessMessage</div>
-                <div>@ViewBag.ErrorMessage</div>
+                @if (!string.IsNullOrEmpty(ViewBag.SuccessMessage))
+                {
+                    <div class="alert alert-success mb-0" role="alert">@ViewBag.SuccessMessage</div>
+                }
+                @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+                {
+                    <div class="alert alert-danger mb-0" role="alert">@ViewBag.ErrorMessage</div>
+                }
                 <div class="card-body">
 
-                    <form asp-action="loginUser">
+                    <!-- Login form fields -->
+                    <form asp-action="loginUser" method="post">
                         <!-- Email -->
                         <div class="mb-3">
                             <label class="form-label">Email Address</label>
